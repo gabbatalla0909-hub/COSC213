@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <title>Registration</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body>
+        
+        <form action='http://localhost/lab4/process.php' method='POST'>
+            <label for="fullname">Your name here</label>
+            <input type="text" id="fullname" name="fullname" placeholder="Enter Username" required>
+            <br> 
+            <label for="email">Email</label>
+            <input type="text" id="email" name="email" placeholder="Enter Email" required>
+            <br>
+            <label for="phone">Phone Number</label>
+            <input type="text" id="phone" name="phone" placeholder="2xx-xxxx-xxxx">
+            <br>
+            <label for="portfolio">Portfolio URL</label>
+            <input type="text" id="portfolio" name="portfolio" placeholder="https:...">
+            <br>
+            <textarea id="bio" name="bio" rows="5" cols="10">Short Bio</textarea>
+            <br>
+            <label>Terms Agreement</label>
+            <input type="checkbox" id="terms" name="terms" value="yes">
+            <br>
+            <button type="submit">Submit</button>
+        </form>
+        
+    </body>
+</html>
