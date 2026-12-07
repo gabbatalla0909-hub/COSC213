@@ -4,6 +4,7 @@
     <?php if (is_logged_in()):?>
         <a href="habits.php">My Habits</a>
         <a href="habit_add.php">Add Habit</a>
+        <a href="habit_logs.php">Log History</a>
         <span>Hi,<?= e($_SESSION['fullname'])?></span>
         <a href="logout.php">Log out</a>
     <?php else:?>
