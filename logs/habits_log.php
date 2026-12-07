@@ -8,7 +8,7 @@ if($_SERVER['REQUEST_METHOD'] !=='POST'){
     exit;
 }
 
-$habit_id = (int)($_POST['id'] ?? 0);
+$habit_id = (int)($_POST['habit_id'] ?? 0);
 $note = substr($_POST['note'] ?? '', 0, 255);
 $user_id = (int)$_SESSION['user_id'];
 $admin = is_admin() ? 1 : 0;
@@ -17,7 +17,7 @@ $today = date('Y-m-d');
 $stmt =  mysqli_prepare($conn, "SELECT id FROM habits WHERE id = ? AND (user_id = ? OR ? = 1)");    
 mysqli_stmt_bind_param($stmt, "iii", $habit_id, $user_id, $admin);
 mysqli_stmt_execute($stmt);
-$owned = mysqli_stmt_fetch(mysqli_stmt_get_result($stmt));
+$owned = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 mysqli_stmt_close($stmt);
 
 if(!$owned){
@@ -26,7 +26,7 @@ if(!$owned){
 }
 
 try{
-    $stmt = mysqli_prepare($conn, "INSERT INTO habit_logs (habit_id, log_date, note) VALUES (?, ?, ?)");
+    $stmt = mysqli_prepare($conn, "INSERT INTO habit_logs (habits_id, log_date, note) VALUES (?, ?, ?)");
     mysqli_stmt_bind_param($stmt, "iss", $habit_id, $today, $note);
     mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);

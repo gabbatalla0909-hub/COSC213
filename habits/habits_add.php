@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim($_POST['name'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $category_id = (int) ($_POST['category_id'] ?? 0);
-    $target = (int) ($_POST['target'] ?? 7);
+    $target = (int) ($_POST['target_per_week'] ?? 7);
 
     if ($name === '' || strlen($name) > 100) {
         $errors[] = "Habit name is required(MAX 100 characters).";
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        $cat = ($category_id === '') ? 'NULL' : (int) $category_id;
+        $cat = $category_id > 0 ? $category_id : null;
         $stmt = mysqli_prepare(
             $conn,
             "INSERT INTO habits (user_id, category_id, name, description, target_per_week)

@@ -9,7 +9,7 @@ $admin = is_admin() ? 1 : 0;
 
 $stmt = mysqli_prepare(
     $conn,
-    "SELECT l.id, l.log_date, l.note, h.name, AS habit_name, u.fullname AS owner_name
+    "SELECT l.id, l.log_date, l.note, h.name AS habit_name, u.fullname AS owner_name
      FROM habit_logs l
      INNER JOIN habits h ON l.habit_id = h.id
      INNER JOIN users u ON h.user_id = u.id

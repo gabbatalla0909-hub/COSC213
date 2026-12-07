@@ -26,7 +26,7 @@ if (!$habit) {
 
 $cat_result = mysqli_query($conn, "SELECT id, name FROM categories ORDER BY name");
 $categorires = mysqli_fetch_all($cat_result, MYSQLI_ASSOC);
-$valid_cat_ids = array_column($categorires, 'id');
+$valid_cat_ids = array_column($categories, 'id');
 
 $errors = [];
 $name = $habit['name'];
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim($_POST['name'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $category_id = (int) ($_POST['category_id'] ?? 0);
-    $target = (int) ($_POST['target'] ?? 7);
+    $target = (int) ($_POST['target_per_week'] ?? 7);
 
     if ($name === '' || strlen($name) > 100) {
         $errors[] = "Habit name is required(MAX 100 characters).";

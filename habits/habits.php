@@ -22,11 +22,13 @@ $sql = "SELECT h.id, h.name, h.target_per_week, h.created_at,
 if (is_admin()) {
     $sql .= " ORDER BY h.created_at DESC";
     $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "ss", $week_start, $today);
 } else {
     $sql .= " WHERE h.user_id = ? ORDER BY h.created_at DESC";
     $stmt = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt, "i", $_SESSION['user_id']);
+    mysqli_stmt_bind_param($stmt, "ssi", $week_start, $today, $_SESSION['user_id']);
 }
+
 mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $habits = mysqli_fetch_all($result, MYSQLI_ASSOC);
