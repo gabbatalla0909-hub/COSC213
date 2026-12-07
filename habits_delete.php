@@ -16,7 +16,7 @@ $admin = is_admin() ? 1 : 0;
 $stmt = mysqli_prepare($conn, "DELETE FROM habits WHERE id = ? AND (user_id = ? OR ? = 1)");
 mysqli_stmt_bind_param($stmt, "iii", $habit_id, $user_id, $admin);
 mysqli_stmt_execute($stmt);
-$deleted = mysqli_affected_rows($stmt);
+$deleted = mysqli_stmt_affected_rows($stmt);
 mysqli_stmt_close($stmt);
 
 $msg = $deleted > 0 ? "Habit/s deleted." : "No habit deleted.";

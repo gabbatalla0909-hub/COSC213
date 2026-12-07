@@ -1,4 +1,4 @@
-<?php?>
+
 <nav>
     <a href="index.php">Home</a>
     <?php if (is_logged_in()):?>
