@@ -5,12 +5,11 @@ $dbname = 'cosc213';
 $dbuser = 'cosc213_user';
 $dbpass = 'PassWord123';
 
-try{
-    $pdo = new PDO("mysql:host=$host; dbname=$dbname; charset=utf8mb4", $dbuser, $dbpass, [
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, 
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-} catch (PDOException $e) {
-    die("Could not connect to the database $dbname :" . $e->getMessage());
+try{
+    $conn = mysqli_connect($host, $dbuser, $dbpass, $dbname);
+    mysqli_set_charset($conn, 'utf8mb4');
+} catch (mysqli_sql_exception $e) {
+    exit('Database connection error: ' . $e->getMessage());
 }
