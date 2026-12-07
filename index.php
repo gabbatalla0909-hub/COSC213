@@ -1,9 +1,7 @@
 <?php
+require __DIR__ . '/auth.php';
+require __DIR__ . '/db.php';
 
-session_start();
-require __DIR__ . '/../auth.php';
-require __DIR__ . '/../db.php';
- 
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -13,8 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt = mysqli_prepare($conn, "SELECT id, fullname, password_hash, role FROM users WHERE email = ?");
     mysqli_stmt_bind_param($stmt, "s", $email);
     mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-    $user = mysqli_fetch_assoc($result);
+    $user = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
     mysqli_stmt_close($stmt);
 
     if ($user && password_verify($password, $user['password_hash'])) {
@@ -22,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['user_id']  = $user['id'];
         $_SESSION['fullname'] = $user['fullname'];
         $_SESSION['role']     = $user['role'];
-        header("Location: index.php");
+        header("Location: /index.php");
         exit;
     }
     $error = "Invalid email or password.";
@@ -38,7 +35,7 @@ $message = $_GET['message'] ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
-<?php __DIR__ . '/../nav.php'?>;
+<?php include __DIR__ . '/nav.php'; ?>
 
 <?php if ($message): ?>
     <p><?= e($message) ?></p>
@@ -46,13 +43,13 @@ $message = $_GET['message'] ?? '';
 
 <?php if (is_logged_in()): ?>
     <h1>Welcome, <?= e($_SESSION['fullname']) ?>!</h1>
-    <p>Your habits will show up here.</p>
+    <p><a href="/habits/habits.php">Go to your habits</a></p>
 <?php else: ?>
     <h1>Log in</h1>
     <?php if ($error): ?>
         <p style="color:red;"><?= e($error) ?></p>
     <?php endif; ?>
-    <form action="index.php" method="POST">
+    <form action="/index.php" method="POST">
         <label for="email">Email</label>
         <input type="email" id="email" name="email" required>
         <br>
@@ -61,7 +58,7 @@ $message = $_GET['message'] ?? '';
         <br>
         <button type="submit">Log in</button>
     </form>
-    <p>No account? <a href="register.php">Register</a></p>
+    <p>No account? <a href="/register.php">Register</a></p>
 <?php endif; ?>
 </body>
 </html>

@@ -1,9 +1,9 @@
 <?php
-require __DIR__ . '/../auth.php';
-require __DIR__ . '/../db.php';
+require __DIR__ . '/auth.php';
+require __DIR__ . '/db.php';
 
 $errors = [];
-$fullname = $email = $phone ='';
+$fullname = $email = $phone = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $fullname = trim($_POST['fullname'] ?? '');
@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
 
-        header("Location: index.php?message=" . urlencode("Registration successful. Please log in."));
+        header("Location: /index.php?message=" . urlencode("Registration successful. Please log in."));
         exit;
     }
 }
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
-<?php __DIR__ . '/../nav.php'?>;
+<?php include __DIR__ . '/nav.php'; ?>
 
 <h1>Register</h1>
 
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <p style="color:red;"><?= e($err) ?></p>
 <?php endforeach; ?>
 
-<form action="register.php" method="POST">
+<form action="/register.php" method="POST">
     <label for="fullname">Your name</label>
     <input type="text" id="fullname" name="fullname" value="<?= e($fullname) ?>" required>
     <br>
