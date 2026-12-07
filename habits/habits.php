@@ -7,6 +7,29 @@ $message    = $_GET['message'] ?? '';
 $today      = date('Y-m-d');
 $week_start = date('Y-m-d', strtotime('monday this week', strtotime($today)));
 
+// ---------- Read the search / filter / sort values from the URL (GET) ----------
+$q          = trim($_GET['q'] ?? '');
+$category   = $_GET['category'] ?? '';          // '' = all, 'none' = uncategorized, or a category id
+$min_target = (int)($_GET['min_target'] ?? 0);  // 0 = no minimum
+$sort       = $_GET['sort'] ?? 'newest';
+
+// ORDER BY can't use placeholders, so only allow values from this whitelist.
+$sort_options = [
+    'newest'   => ['Newest first',        'h.created_at DESC'],
+    'oldest'   => ['Oldest first',        'h.created_at ASC'],
+    'name'     => ['Name (A-Z)',          'h.name ASC'],
+    'target'   => ['Highest weekly target', 'h.target_per_week DESC'],
+    'progress' => ['Most done this week', 'week_count DESC'],
+];
+if (!isset($sort_options[$sort])) {
+    $sort = 'newest';
+}
+
+// Categories for the filter dropdown
+$cat_result = mysqli_query($conn, "SELECT id, name FROM categories ORDER BY name");
+$categories = mysqli_fetch_all($cat_result, MYSQLI_ASSOC);
+
+// ---------- Build the query ----------
 $sql = "SELECT h.id, h.name, h.target_per_week, h.created_at,
                c.name AS category_name, u.fullname AS owner_name,
                (SELECT COUNT(*) FROM habit_logs l
@@ -17,18 +40,47 @@ $sql = "SELECT h.id, h.name, h.target_per_week, h.created_at,
         INNER JOIN users u ON h.user_id = u.id
         LEFT JOIN categories c ON h.category_id = c.id";
 
-if (is_admin()) {
-    $sql .= " ORDER BY h.created_at DESC";
-    $stmt = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt, "ss", $week_start, $today);
-} else {
-    $sql .= " WHERE h.user_id = ? ORDER BY h.created_at DESC";
-    $stmt = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt, "ssi", $week_start, $today, $_SESSION['user_id']);
+// The two placeholders in the SELECT come first, so their values go first.
+$types  = "ss";
+$params = [$week_start, $today];
+$where  = [];
+
+if (!is_admin()) {
+    $where[]  = "h.user_id = ?";
+    $types   .= "i";
+    $params[] = (int)$_SESSION['user_id'];
 }
+if ($q !== '') {
+    // Escape % and _ so they're searched literally instead of acting as wildcards.
+    $where[]  = "h.name LIKE ?";
+    $types   .= "s";
+    $params[] = '%' . addcslashes($q, '%_\\') . '%';
+}
+if ($category === 'none') {
+    $where[] = "h.category_id IS NULL";
+} elseif ($category !== '' && (int)$category > 0) {
+    $where[]  = "h.category_id = ?";
+    $types   .= "i";
+    $params[] = (int)$category;
+}
+if ($min_target >= 1 && $min_target <= 7) {
+    $where[]  = "h.target_per_week >= ?";
+    $types   .= "i";
+    $params[] = $min_target;
+}
+
+if ($where) {
+    $sql .= " WHERE " . implode(" AND ", $where);
+}
+$sql .= " ORDER BY " . $sort_options[$sort][1] . ", h.id DESC";
+
+$stmt = mysqli_prepare($conn, $sql);
+mysqli_stmt_bind_param($stmt, $types, ...$params);
 mysqli_stmt_execute($stmt);
 $habits = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
 mysqli_stmt_close($stmt);
+
+$filters_active = ($q !== '' || $category !== '' || $min_target > 0);
 ?>
 <!DOCTYPE html>
 <html>
@@ -48,8 +100,43 @@ mysqli_stmt_close($stmt);
 
 <p><a href="habit_add.php">Add New Habit</a></p>
 
+<!-- Search / filter / sort form: uses GET so the settings show up in the URL -->
+<form action="habits.php" method="GET">
+    <label for="q">Search</label>
+    <input type="text" id="q" name="q" value="<?= e($q) ?>" placeholder="Habit name">
+
+    <label for="category">Category</label>
+    <select id="category" name="category">
+        <option value="">All</option>
+        <option value="none" <?= $category === 'none' ? 'selected' : '' ?>>Uncategorized</option>
+        <?php foreach ($categories as $c): ?>
+            <option value="<?= (int)$c['id'] ?>" <?= ((string)$c['id'] === (string)$category) ? 'selected' : '' ?>>
+                <?= e($c['name']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <label for="min_target">Min target/week</label>
+    <input type="number" id="min_target" name="min_target" min="1" max="7"
+           value="<?= $min_target > 0 ? e($min_target) : '' ?>">
+
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort">
+        <?php foreach ($sort_options as $key => $opt): ?>
+            <option value="<?= e($key) ?>" <?= $sort === $key ? 'selected' : '' ?>><?= e($opt[0]) ?></option>
+        <?php endforeach; ?>
+    </select>
+
+    <button type="submit">Apply</button>
+    <?php if ($filters_active || $sort !== 'newest'): ?>
+        <a href="habits.php">Reset</a>
+    <?php endif; ?>
+</form>
+
+<p><?= count($habits) ?> habit<?= count($habits) === 1 ? '' : 's' ?> shown</p>
+
 <?php if (!$habits): ?>
-    <p>No habits found.</p>
+    <p><?= $filters_active ? 'No habits match your filters.' : 'No habits found.' ?></p>
 <?php else: ?>
     <table border="1" cellpadding="6">
         <tr>
