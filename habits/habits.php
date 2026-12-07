@@ -30,7 +30,7 @@ $cat_result = mysqli_query($conn, "SELECT id, name FROM categories ORDER BY name
 $categories = mysqli_fetch_all($cat_result, MYSQLI_ASSOC);
 
 // ---------- Build the query ----------
-$sql = "SELECT h.id, h.name, h.target_per_week, h.created_at,
+$sql = "SELECT h.id, h.name, h.target_per_week, h.created_at, h.photo_path,
                c.name AS category_name, u.fullname AS owner_name,
                (SELECT COUNT(*) FROM habit_logs l
                  WHERE l.habit_id = h.id AND l.log_date >= ?) AS week_count,
@@ -140,6 +140,7 @@ $filters_active = ($q !== '' || $category !== '' || $min_target > 0);
 <?php else: ?>
     <table border="1" cellpadding="6">
         <tr>
+            <th>Photo</th>
             <th>Habit</th>
             <th>Category</th>
             <th>This week</th>
@@ -149,6 +150,11 @@ $filters_active = ($q !== '' || $category !== '' || $min_target > 0);
         </tr>
         <?php foreach ($habits as $h): ?>
             <tr>
+                <td>
+                    <?php if ($h['photo_path']): ?>
+                        <img src="/<?= e($h['photo_path']) ?>" alt="<?= e($h['name']) ?>" width="60">
+                    <?php endif; ?>
+                </td>
                 <td><?= e($h['name']) ?></td>
                 <td><?= e($h['category_name'] ?? 'Uncategorized') ?></td>
                 <td><?= (int)$h['week_count'] ?> / <?= (int)$h['target_per_week'] ?></td>

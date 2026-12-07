@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/../auth.php';
 require __DIR__ . '/../db.php';
+require __DIR__ . '/../upload.php';
 require_login();
 
 $cat_result = mysqli_query($conn, "SELECT id, name FROM categories ORDER BY name");
@@ -28,12 +29,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Target per week must be between 1 and 7.";
     }
 
+    // Only handle the upload once the rest of the form is valid.
+    $photo_path = null;
     if (!$errors) {
-        $cat = $category_id > 0 ? $category_id : null;   // "None" -> real SQL NULL
+        $photo_path = handle_photo_upload($_FILES['photo'] ?? [], $errors);
+    }
+
+    if (!$errors) {
+        $cat = $category_id > 0 ? $category_id : null;
         $stmt = mysqli_prepare($conn,
-            "INSERT INTO habits (user_id, category_id, name, description, target_per_week)
-             VALUES (?, ?, ?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "iissi", $_SESSION['user_id'], $cat, $name, $description, $target);
+            "INSERT INTO habits (user_id, category_id, name, description, target_per_week, photo_path)
+             VALUES (?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt, "iissis", $_SESSION['user_id'], $cat, $name, $description, $target, $photo_path);
         mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
 
@@ -58,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <p style="color:red;"><?= e($err) ?></p>
 <?php endforeach; ?>
 
-<form action="habit_add.php" method="POST">
+<form action="habit_add.php" method="POST" enctype="multipart/form-data">
     <label for="name">Habit name</label>
     <input type="text" id="name" name="name" value="<?= e($name) ?>" maxlength="100" required>
     <br>
@@ -74,6 +81,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <br>
     <label for="target_per_week">Target days per week</label>
     <input type="number" id="target_per_week" name="target_per_week" min="1" max="7" value="<?= e($target) ?>" required>
+    <br>
+    <label for="photo">Photo (optional, JPG/PNG/WebP, max 2 MB)</label>
+    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp">
     <br>
     <label for="description">Description (optional)</label>
     <br>
