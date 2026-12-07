@@ -1,8 +1,8 @@
 <?php
 
 session_start();
-require 'auth.php';
-require 'db.php';
+require __DIR__ . '/../auth.php';
+require __DIR__ . '/../db.php';
  
 $error = '';
 
@@ -38,7 +38,7 @@ $message = $_GET['message'] ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
-<?php include 'nav.php'; ?>
+<?php __DIR__ . '/../nav.php'?>;
 
 <?php if ($message): ?>
     <p><?= e($message) ?></p>

@@ -1,7 +1,7 @@
 <?php
 
-require 'auth.php';
-require 'db.php';
+require __DIR__ . '/../auth.php';
+require __DIR__ . '/../db.php';
 
 require_login();
 
@@ -42,7 +42,7 @@ mysqli_stmt_close($stmt);
 </head>
 
 <body>
-    <?php include 'nav.php'; ?>
+    <?php __DIR__ . '/../nav.php'?>;
 
     <h1><?= is_admin() ? 'All Habits' : 'Habit Tracker' ?></h1>
 

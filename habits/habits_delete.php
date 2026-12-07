@@ -1,6 +1,6 @@
 <?php
-require 'auth.php';
-require 'db.php';
+require __DIR__ . '/../auth.php';
+require __DIR__ . '/../db.php';
 
 require_login();
 

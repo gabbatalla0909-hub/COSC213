@@ -1,6 +1,6 @@
 <?php
-require 'auth.php';
-require 'db.php';
+require __DIR__ . '/../auth.php';
+require __DIR__ . '/../db.php';
 
 $errors = [];
 $fullname = $email = $phone ='';
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
-<?php include 'nav.php'; ?>
+<?php __DIR__ . '/../nav.php'?>;
 
 <h1>Register</h1>
 
