@@ -1,0 +1,151 @@
+/* Habit Tracker styles - linked from every page as /style.css */
+:root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #616e7c;
+    --line: #d9e0e6;
+    --brand: #2f7d6d;
+    --brand-dark: #245f53;
+    --danger: #b3261e;
+    --danger-bg: #fdecea;
+    --ok-bg: #e6f4ef;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0 auto;
+    padding: 0 1rem 3rem;
+    max-width: 960px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+}
+
+h1 { margin: 1.5rem 0 1rem; font-size: 1.8rem; }
+h2 { margin: 2rem 0 .75rem; font-size: 1.25rem; }
+
+a { color: var(--brand-dark); }
+a:hover { color: var(--brand); }
+
+/* ---------- Navigation bar ---------- */
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem 1.25rem;
+    margin: 0 -1rem;
+    padding: .85rem 1rem;
+    background: var(--brand-dark);
+}
+nav a { color: #fff; text-decoration: none; font-weight: 600; }
+nav a:hover { text-decoration: underline; color: #fff; }
+nav span { margin-left: auto; color: #cfe8e1; }
+nav span + a { margin-left: 0; }
+nav + hr { display: none; }
+
+/* ---------- Messages ---------- */
+.flash, .error {
+    margin: 1rem 0;
+    padding: .7rem 1rem;
+    border-radius: 6px;
+}
+.flash { background: var(--ok-bg); border: 1px solid #b7dccf; }
+.error { background: var(--danger-bg); border: 1px solid #f1b8b3; color: var(--danger); }
+
+/* ---------- Forms (login, register, add/edit habit) ---------- */
+body > form {
+    max-width: 440px;
+    padding: 1.25rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+body > form label { display: block; margin-top: .9rem; font-weight: 600; }
+body > form br { display: none; }
+body > form input[type=text],
+body > form input[type=email],
+body > form input[type=password],
+body > form input[type=number],
+body > form input[type=file],
+body > form select,
+body > form textarea { margin-top: .3rem; }
+
+input[type=text], input[type=email], input[type=password],
+input[type=number], input[type=file], select, textarea {
+    width: 100%;
+    padding: .55rem .65rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+}
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+}
+input[type=checkbox] { width: auto; margin-right: .4rem; }
+body > form label:has(input[type=checkbox]) { font-weight: 400; }
+
+button {
+    margin-top: 1rem;
+    padding: .55rem 1.1rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--brand);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+button:hover { background: var(--brand-dark); }
+body > form button { margin-right: .5rem; }
+
+/* ---------- Search / filter bar ---------- */
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: flex-end;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.filters div { display: flex; flex-direction: column; gap: .25rem; flex: 1 1 150px; }
+.filters label { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.filters input, .filters select { margin: 0; }
+.filters button { margin-top: 0; }
+
+/* ---------- Tables ---------- */
+table {
+    width: 100%;
+    margin-top: .5rem;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+}
+th, td { padding: .65rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: middle; }
+th { background: #eaf0f3; font-size: .9rem; }
+tr:nth-child(even) td { background: #fafbfc; }
+
+td img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; display: block; }
+td form button { margin: 0 0 0 .4rem; padding: .3rem .65rem; font-size: .85rem; }
+td form input[type=text] { width: 9rem; padding: .3rem .5rem; font-size: .85rem; }
+td form button[type=submit]:only-of-type { white-space: nowrap; }
+
+progress { width: 140px; height: 14px; accent-color: var(--brand); }
+
+ul { padding-left: 1.2rem; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+    h1 { font-size: 1.5rem; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+    nav span { margin-left: 0; }
+}

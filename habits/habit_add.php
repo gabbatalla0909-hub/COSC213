@@ -55,6 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Add Habit</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <?php include __DIR__ . '/../nav.php'; ?>
@@ -62,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <h1>Add New Habit</h1>
 
 <?php foreach ($errors as $err): ?>
-    <p style="color:red;"><?= e($err) ?></p>
+    <p class="error"><?= e($err) ?></p>
 <?php endforeach; ?>
 
 <form action="habit_add.php" method="POST" enctype="multipart/form-data">

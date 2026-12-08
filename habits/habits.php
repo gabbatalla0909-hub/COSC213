@@ -88,6 +88,7 @@ $filters_active = ($q !== '' || $category !== '' || $min_target > 0);
     <title>Habit Tracker</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <?php include __DIR__ . '/../nav.php'; ?>
@@ -95,42 +96,48 @@ $filters_active = ($q !== '' || $category !== '' || $min_target > 0);
 <h1><?= is_admin() ? 'All Habits' : 'Habit Tracker' ?></h1>
 
 <?php if ($message): ?>
-    <p><?= e($message) ?></p>
+    <p class="flash"><?= e($message) ?></p>
 <?php endif; ?>
 
 <p><a href="habit_add.php">Add New Habit</a></p>
 
 <!-- Search / filter / sort form: uses GET so the settings show up in the URL -->
-<form action="habits.php" method="GET">
-    <label for="q">Search</label>
-    <input type="text" id="q" name="q" value="<?= e($q) ?>" placeholder="Habit name">
-
-    <label for="category">Category</label>
-    <select id="category" name="category">
-        <option value="">All</option>
-        <option value="none" <?= $category === 'none' ? 'selected' : '' ?>>Uncategorized</option>
-        <?php foreach ($categories as $c): ?>
-            <option value="<?= (int)$c['id'] ?>" <?= ((string)$c['id'] === (string)$category) ? 'selected' : '' ?>>
-                <?= e($c['name']) ?>
-            </option>
-        <?php endforeach; ?>
-    </select>
-
-    <label for="min_target">Min target/week</label>
-    <input type="number" id="min_target" name="min_target" min="1" max="7"
-           value="<?= $min_target > 0 ? e($min_target) : '' ?>">
-
-    <label for="sort">Sort by</label>
-    <select id="sort" name="sort">
-        <?php foreach ($sort_options as $key => $opt): ?>
-            <option value="<?= e($key) ?>" <?= $sort === $key ? 'selected' : '' ?>><?= e($opt[0]) ?></option>
-        <?php endforeach; ?>
-    </select>
-
-    <button type="submit">Apply</button>
-    <?php if ($filters_active || $sort !== 'newest'): ?>
-        <a href="habits.php">Reset</a>
-    <?php endif; ?>
+<form action="habits.php" method="GET" class="filters">
+    <div>
+        <label for="q">Search</label>
+        <input type="text" id="q" name="q" value="<?= e($q) ?>" placeholder="Habit name">
+    </div>
+    <div>
+        <label for="category">Category</label>
+        <select id="category" name="category">
+            <option value="">All</option>
+            <option value="none" <?= $category === 'none' ? 'selected' : '' ?>>Uncategorized</option>
+            <?php foreach ($categories as $c): ?>
+                <option value="<?= (int)$c['id'] ?>" <?= ((string)$c['id'] === (string)$category) ? 'selected' : '' ?>>
+                    <?= e($c['name']) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <div>
+        <label for="min_target">Min target/week</label>
+        <input type="number" id="min_target" name="min_target" min="1" max="7"
+               value="<?= $min_target > 0 ? e($min_target) : '' ?>">
+    </div>
+    <div>
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+            <?php foreach ($sort_options as $key => $opt): ?>
+                <option value="<?= e($key) ?>" <?= $sort === $key ? 'selected' : '' ?>><?= e($opt[0]) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <div style="flex:0 0 auto; flex-direction:row; align-items:center; gap:.75rem;">
+        <button type="submit">Apply</button>
+        <?php if ($filters_active || $sort !== 'newest'): ?>
+            <a href="habits.php">Reset</a>
+        <?php endif; ?>
+    </div>
 </form>
 
 <p><?= count($habits) ?> habit<?= count($habits) === 1 ? '' : 's' ?> shown</p>

@@ -86,12 +86,13 @@ if (is_logged_in()) {
     <title>Habit Tracker</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <?php include __DIR__ . '/nav.php'; ?>
 
 <?php if ($message): ?>
-    <p><?= e($message) ?></p>
+    <p class="flash"><?= e($message) ?></p>
 <?php endif; ?>
 
 <?php if (is_logged_in()): ?>
@@ -138,7 +139,7 @@ if (is_logged_in()) {
 <?php else: ?>
     <h1>Log in</h1>
     <?php if ($error): ?>
-        <p style="color:red;"><?= e($error) ?></p>
+        <p class="error"><?= e($error) ?></p>
     <?php endif; ?>
     <form action="/index.php" method="POST">
         <label for="email">Email</label>
